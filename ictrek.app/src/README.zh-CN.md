@@ -1,5 +1,7 @@
 # 视频理解（Video Instruction）
 
+升级时沿用原应用存储，并为旧 `amd` 和 `arm` 分别选择 `amd-cpu` 和 `arm-cpu`。通过 VOS API 升级时显式传入新 `profiles`。回退时选择旧版本对应选项。应用 API 保持一致。
+
 视频场景检测（scene-detect）与视频结构化（structure）双服务应用，供 VOS 平台内其他应用接入。
 
 ## 能力
