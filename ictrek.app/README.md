@@ -10,7 +10,7 @@ ictrek.app/
 ├── VERSION                  # 应用版本（打包占位 __APP_VERSION__ 的来源）
 ├── src/
 │   ├── manifest.yml         # 应用元数据 / profiles / frontend / storage
-│   ├── docker-compose.yml   # 双容器编排 + Traefik labels（amd / arm 两个 profile）
+│   ├── docker-compose.yml   # 双容器编排 + Traefik labels（amd-cpu / arm-cpu 两个 Profile）
 │   ├── configs.yml          # 安装期配置项（仅必要项）
 │   ├── routers.yml          # 导航注册：视频结构化 → 服务接入文档（iframe）
 │   ├── README.zh-CN.md      # 应用商店说明（默认语言）
@@ -28,7 +28,7 @@ ictrek.app/
 ## 打包模式：pull
 
 包内**不内嵌镜像归档**，只含 `docker-compose.yml` 与元数据；两个镜像引用（amd / arm）写入包内
-`.env`，平台安装时从 registry 拉取。包内 `docker-compose.yml` 含 `amd`、`arm` 两个 profile，
+`.env`，平台安装时从 registry 拉取。包内 `docker-compose.yml` 含 `amd-cpu`、`arm-cpu` 两个 profile，
 安装时由 VOS 指定其中一个。
 
 **单镜像**：场景检测与结构化两个容器共用同一镜像（依赖相同），仅靠 `command`

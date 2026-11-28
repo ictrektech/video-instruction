@@ -161,23 +161,23 @@ services:
   # ── amd (AMD64) ──
   video-structure-detect-amd:
     <<: *detect-base
-    profiles: ["amd"]
+    profiles: ["amd-cpu"]
     image: ${VIDEO_STRUCTURE_AMD_IMAGE}
 
   video-structure-amd:
     <<: *structure-base
-    profiles: ["amd"]
+    profiles: ["amd-cpu"]
     image: ${VIDEO_STRUCTURE_AMD_IMAGE}
 
   # ── arm (ARM64) ──
   video-structure-detect-arm:
     <<: *detect-base
-    profiles: ["arm"]
+    profiles: ["arm-cpu"]
     image: ${VIDEO_STRUCTURE_ARM_IMAGE}
 
   video-structure-arm:
     <<: *structure-base
-    profiles: ["arm"]
+    profiles: ["arm-cpu"]
     image: ${VIDEO_STRUCTURE_ARM_IMAGE}
 
 networks:
