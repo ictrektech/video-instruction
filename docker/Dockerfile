@@ -41,10 +41,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY src/ src/
 COPY config/ config/
 COPY README.md ./
+COPY docker/worker-entrypoint.sh /usr/local/bin/vs-worker-entrypoint
 COPY ictrek.app/VERSION ictrek.app/VERSION
 # 单镜像：同时包含 scene-detect 与 structure 两套运行时（两者依赖相同）。
-# 部署时两个容器共用本镜像，仅通过 command（scene-detect / structure）与 APP_PORT 区分，
-# 因此本文件不设 ENTRYPOINT/CMD——启动命令由 compose 的 command 提供。
+# 两个部署方式：
+#   - compose：用各自的 command（scene-detect / structure）+ APP_PORT 区分角色。
+#   - V-Scheduler：docker run 不能传命令，由 CMD 的入口脚本读
+#     V_SCHEDULER_BACKEND_CONFIG_B64 的 role 字段再 exec 对应服务。
+#     compose 的 command 会覆盖 CMD，因此两种方式互不影响。
 # 这一层只装本地项目（editable）并生成 console script；依赖已在上层就位，属秒级操作。
 # extras 必须重复声明：uv sync 会把环境收敛到"请求集合"，省略会卸载掉上层装的 extras。
 # --reinstall-package：避免命中 uv 缓存里的旧构建产物，保证装进去的是当前版本
@@ -56,3 +60,8 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 # 8910 = scene-detect，8911 = structure；实际监听端口由容器 APP_PORT 决定
 EXPOSE 8910 8911
+
+RUN chmod +x /usr/local/bin/vs-worker-entrypoint
+
+# 只用于 V-Scheduler 部署；compose 的 command 会覆盖它
+CMD ["/usr/local/bin/vs-worker-entrypoint"]
