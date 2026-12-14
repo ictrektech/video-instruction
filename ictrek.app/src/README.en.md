@@ -1,5 +1,13 @@
 # Video Instruction
 
+## Offline startup
+
+Once installation has completed and the images are present locally, booting or restarting the app offline reuses those images, and the platform stops contacting the external registry.
+
+Whether the app starts is still decided by the platform's external-resource readiness gate: both services start only after the app storage space and other required resources are ready and the platform has created the `/var/run/vos/apps/com.ictrek.video-structure` runtime directory. The app package does not create that directory itself and does not disable the gate, so data is not written to the system disk before the storage volume is mounted. The application storage volumes and the V-Scheduler model gateway used by describe must still be ready, and the target images must be prepared before first installation or an upgrade.
+
+This startup behavior does not change service API paths, authentication, requests, or responses.
+
 When upgrading, keep the app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when upgrading over the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
 
 Video scene detection (scene-detect) and video structuring (structure) dual-service app for other VOS platform apps.

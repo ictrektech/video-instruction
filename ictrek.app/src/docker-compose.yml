@@ -65,7 +65,7 @@ x-structure-env: &structure-env
 
 x-detect-base: &detect-base
   restart: unless-stopped
-  pull_policy: always
+  pull_policy: missing
   user: "0:0"
   networks:
     vos_default:
@@ -104,7 +104,7 @@ x-detect-base: &detect-base
 
 x-structure-base: &structure-base
   restart: unless-stopped
-  pull_policy: always
+  pull_policy: missing
   user: "0:0"
   networks:
     vos_default:
