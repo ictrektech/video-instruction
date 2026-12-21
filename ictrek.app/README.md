@@ -66,7 +66,7 @@ ssh tc192 'cd video-structure && git pull && ./docker/build_image.sh'   # arm_20
 
 # ③ CI 自动发布：tag 触发 .github/workflows/release.yml，
 #    从飞书读取最新镜像 tag 打包（含 YAML 校验）→ 挂 GitHub Release
-#    → 配置了 APPSTORE_IP/APPSTORE_TOKEN 时自动上架 VOS App Store
+#    → 通过独立的受限任务上架 VOS App Store
 ```
 
 前置条件：
@@ -76,8 +76,6 @@ ssh tc192 'cd video-structure && git pull && ./docker/build_image.sh'   # arm_20
 - GitHub 仓库 Secrets（供 release.yml 使用，与 image-studio 同名可复用）：
   - `FEISHU_APP_ID` / `FEISHU_APP_SECRET`：飞书应用凭据（必须）
   - `FEISHU_SPREADSHEET_TOKEN`：发布表 token（可选，缺省用脚本内置值）
-  - `APPSTORE_IP` / `APPSTORE_TOKEN`：VOS App Store 自动上架（可选，未配置则跳过上架）；
-    APPSTORE_TOKEN 是 App Store SSH 通道（端口 32222，tunneluser）的密码
 - 首次登记时组件列会自动创建（无需手工建列）。
 
 本地调试打包（不修改 VERSION、不读飞书）：
@@ -108,3 +106,9 @@ docker compose --profile arm config
    `RotatingFileHandler` 非多进程安全导致轮转竞态、日志损坏。
 5. **Worker 并发由 command 的 `--workers` 决定**：`HUEY_WORKERS` 环境变量当前无效
    （`run_worker` 只解析 CLI 参数），改并发请改 compose 的 command。
+
+## 通过 Console 发布到应用商店
+
+GitHub Release 完成后，独立的 `appstore` 任务在受限环境 `vos-appstore` 中调用 V-Scheduler 的共享发布工具。在环境中配置直连地址 `VOS_APPSTORE_URL`（只含协议、主机和端口）、`VOS_CONSOLE_USERNAME` 和 `VOS_CONSOLE_PASSWORD`。只允许可信发布分支和本应用的触发标签使用该环境。
+
+任务核对 GitHub 安装包摘要和清单中的 `com.ictrek.video-structure`，通过 OIDC 发布到 `apps-prod` 的 `stable` 渠道，回查版本并比对下载内容。若仅商店步骤失败，先检查该版本是否已入库。确认未入库后只重跑失败任务，不覆盖已有版本。
