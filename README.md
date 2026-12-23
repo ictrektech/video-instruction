@@ -201,3 +201,9 @@ make prod-logs
 ```
 
 > **注意**: 镜像仓库地址默认为 `registry.example.com`，使用前需在 `Makefile` 中修改 `REGISTRY` 变量。正式环境建议配置外部 PostgreSQL 和 Redis，而非使用容器内的服务。
+
+### VAI build notifications
+
+GitHub Actions reports completed builds to the VAI Feishu group using repository secrets `FEISHU_APP_ID`, `FEISHU_APP_SECRET` and `VAI_FEISHU_CHAT_ID`. Failures include job and step details when available, plus a link to the run. VOS store publication is reported separately by vos-publisher.
+
+For image builds, sync `.github/vai_notify.py` with the source and install Python 3. The build host uses `~/.feishu.json` and resolves the unique VAI group unless `VAI_FEISHU_CHAT_ID` is set. Notification failures preserve the build exit code. Covered scripts: `docker/build_image.sh`.
