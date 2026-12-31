@@ -66,7 +66,7 @@ ssh tc192 'cd video-structure && git pull && ./docker/build_image.sh'   # arm_20
 
 # ③ CI 自动发布：tag 触发 .github/workflows/release.yml，
 #    从飞书读取最新镜像 tag 打包（含 YAML 校验）→ 挂 GitHub Release
-#    → 配置了 APPSTORE_IP/APPSTORE_TOKEN 时自动上架 VOS App Store
+#    → 通过独立的受限任务上架 VOS App Store
 ```
 
 前置条件：
@@ -76,8 +76,6 @@ ssh tc192 'cd video-structure && git pull && ./docker/build_image.sh'   # arm_20
 - GitHub 仓库 Secrets（供 release.yml 使用，与 image-studio 同名可复用）：
   - `FEISHU_APP_ID` / `FEISHU_APP_SECRET`：飞书应用凭据（必须）
   - `FEISHU_SPREADSHEET_TOKEN`：发布表 token（可选，缺省用脚本内置值）
-  - `APPSTORE_IP` / `APPSTORE_TOKEN`：VOS App Store 自动上架（可选，未配置则跳过上架）；
-    APPSTORE_TOKEN 是 App Store SSH 通道（端口 32222，tunneluser）的密码
 - 首次登记时组件列会自动创建（无需手工建列）。
 
 本地调试打包（不修改 VERSION、不读飞书）：
@@ -108,3 +106,9 @@ docker compose --profile arm config
    `RotatingFileHandler` 非多进程安全导致轮转竞态、日志损坏。
 5. **Worker 并发由 command 的 `--workers` 决定**：`HUEY_WORKERS` 环境变量当前无效
    （`run_worker` 只解析 CLI 参数），改并发请改 compose 的 command。
+
+## Immediate VOS publication
+
+The release administrator configures `VOS_DISPATCH_TOKEN` in the restricted `vos-appstore` environment. Store credentials stay exclusively in `ictrektech/vos-publisher`.
+
+The release workflow submits the release digest to the central publisher and waits for the stable download to match the packaged bytes. Check the appstore job for the delivery link. If it fails, retry the failed job for the same release. Developers need no local dispatch credentials or central repository access.

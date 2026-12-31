@@ -1,4 +1,16 @@
 #!/usr/bin/env bash
+# VAI build notification (managed by vai/apps/tools/build-notify)
+if [[ "${BASH_SOURCE[0]}" == "$0" && -z "${GITHUB_ACTIONS:-}${VAI_BUILD_ACTIVE:-}" ]]; then
+  _vai_notify="$(dirname "${BASH_SOURCE[0]}")/../.github/vai_notify.py"
+  case " $* " in
+    *" --help "*|*" -h "*|*" --list "*|*" --dry-run "*|*" --no-feishu "*) ;;
+    *) if [[ -f "$_vai_notify" ]] && command -v python3 >/dev/null; then
+         exec python3 -I "$_vai_notify" "$BASH" "$0" "$@"
+       fi ;;
+  esac
+  unset _vai_notify
+fi
+# End VAI build notification
 # video-structure 发布镜像构建/推送（参考 image-studio docker/build_image.sh 的方式）
 #
 # 镜像 tag 与构建解耦：<平台>_<日期>_<githash>（如 amd_20260908_1a2b3c4），
