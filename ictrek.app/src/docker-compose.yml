@@ -96,7 +96,7 @@ x-detect-base: &detect-base
     - "traefik.http.middlewares.video-structure-detect-strip.stripprefix.prefixes=/api/com.ictrek.video-structure/detect"
     - "traefik.http.services.video-structure-detect.loadbalancer.server.port=8910"
   healthcheck:
-    test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8910/api/health', timeout=5).read()\" > /dev/null 2>&1 || exit 1"]
+    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8910/api/health', timeout=5).read()"]
     interval: 30s
     timeout: 10s
     retries: 3
@@ -151,7 +151,7 @@ x-structure-base: &structure-base
     - "traefik.http.middlewares.video-structure-top-open-redirect.redirectregex.replacement=$${1}/#/app/com.ictrek.video-structure/integration-doc"
     - "traefik.http.middlewares.video-structure-top-open-redirect.redirectregex.permanent=false"
   healthcheck:
-    test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8911/api/health', timeout=5).read()\" > /dev/null 2>&1 || exit 1"]
+    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8911/api/health', timeout=5).read()"]
     interval: 30s
     timeout: 10s
     retries: 3
