@@ -9,6 +9,7 @@ version: __APP_VERSION__
 author: ictrek
 category: [ai]
 arch: [amd64, arm64]
+icon: icon.png
 
 frontend:
   enabled: true

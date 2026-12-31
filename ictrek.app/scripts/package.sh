@@ -97,6 +97,9 @@ for name in (
     text = (src / name).read_text(encoding="utf-8").replace("__APP_VERSION__", APP_VERSION)
     (dst / name).write_text(text, encoding="utf-8")
 
+if (src / "icon.png").exists():
+    (dst / "icon.png").write_bytes((src / "icon.png").read_bytes())
+
 # 把 .env 中的镜像引用渲染进 compose（平台不再做插值，包内必须是确定的镜像 tag）
 env = dict(
     line.split("=", 1)
@@ -135,6 +138,9 @@ for expected in ("profiles:", "frontend:", "storage:"):
     if expected not in manifest:
         raise SystemExit(f"manifest missing {expected}")
 
+if "icon: icon.png" in manifest and not (dst / "icon.png").exists():
+    raise SystemExit("missing icon.png referenced by manifest")
+
 routers = (dst / "routers.yml").read_text(encoding="utf-8")
 for expected in (
     "router-type: structured",
@@ -157,7 +163,7 @@ for expected in ("vos_default", "external: true", "traefik.enable=true"):
 PY
 
 tar czf "${PACKAGE_ROOT}/app.tar.gz" -C "${STAGE_DIR}" \
-  .env manifest.yml configs.yml routers.yml docker-compose.yml README.zh-CN.md README.en.md
+  .env manifest.yml configs.yml routers.yml docker-compose.yml README.zh-CN.md README.en.md icon.png
 tar cf "${DIST_DIR}/${APP_NAME}_${APP_VERSION}_pull.tar" -C "${PACKAGE_ROOT}" app.tar.gz
 test "$(tar tf "${DIST_DIR}/${APP_NAME}_${APP_VERSION}_pull.tar" | wc -l | tr -d ' ')" = "1"
 echo "Built ${DIST_DIR}/${APP_NAME}_${APP_VERSION}_pull.tar"
